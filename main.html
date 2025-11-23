@@ -1,0 +1,1105 @@
+<!DOCTYPE html>
+<html lang="kr">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Dr. Prompt 메인</title>
+
+    <style>
+        /* ===== 전체 배경 & 기본 폰트 (Dr. Prompt 메인 느낌) ===== */
+        body {
+            margin: 0;
+            padding: 0;
+            height: 100vh;
+            font-family: "system-ui", -apple-system, BlinkMacSystemFont, "Segoe UI",
+                Roboto, Oxygen, Ubuntu, Cantarell, "Open Sans", "Helvetica Neue", sans-serif;
+            background: linear-gradient(
+                180deg,
+                rgba(255, 255, 255, 1) 16%,
+                rgba(187, 255, 230, 1) 67%,
+                rgba(151, 224, 255, 1) 85%,
+                rgba(97, 155, 255, 1) 100%
+            );
+        }
+
+        /* 중앙에 Dr. Prompt 랜딩 섹션 */
+        .element {
+            position: relative;
+            width: 100%;
+            min-width: 1280px;
+            min-height: 800px;
+            box-sizing: border-box;
+        }
+
+        .element .text-wrapper {
+            position: absolute;
+            top: 312px;
+            left: 122px;
+            font-weight: 400;
+            color: #000000;
+            font-size: 36px;
+            line-height: 36px;
+            white-space: nowrap;
+        }
+
+        /* 🔹 설명 문단: 글씨 크기만 줄여서 버튼과 겹치지 않게 */
+        .element .div {
+            position: absolute;
+            top: 480px;
+            left: 122px;
+            width: 600px;
+            font-weight: 400;
+            color: #374151;
+            font-size: 13px;      /* 14px → 13px */
+            letter-spacing: 0.1px;
+            line-height: 18px;    /* 20px → 18px */
+        }
+
+        .element .text-wrapper-2 {
+            position: absolute;
+            top: 367px;
+            left: 111px;
+            font-weight: 800;
+            color: #1a1a1a;
+            font-size: 100px;
+            letter-spacing: -5px;
+            line-height: 100px;
+            white-space: nowrap;
+        }
+
+        /* 🔹 Team SYNC 텍스트: 위/왼쪽 고정, 즐겨찾기와 안겹치게 약간 내려줌 */
+        .element .text-wrapper-3 {
+            position: absolute;
+            top: 70px;   /* 31px → 70px */
+            left: 32px;
+            font-weight: 700;
+            color: #000000;
+            font-size: 16px;
+            line-height: 19.2px;
+            white-space: nowrap;
+        }
+
+        /* 상단 네비 */
+        .element .navbar {
+            display: inline-flex;
+            align-items: center;
+            gap: 20px;
+            position: absolute;
+            top: 21px;
+            right: 40px;
+        }
+
+        .element .text-wrapper-4 {
+            position: relative;
+            width: fit-content;
+            margin-top: -1px;
+            font-size: 14px;
+            color: #4b5563;
+            white-space: nowrap;
+            cursor: pointer;
+        }
+
+        /* ChatGPT / Gemini / Manual 버튼 (기능 연결) */
+        .element .button-primary,
+        .element .button-primary-2,
+        .element .button-manual {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            padding: 16px 22px;
+            position: absolute;
+            top: 569px;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px #00000040;
+            border: none;
+            cursor: pointer;
+        }
+
+        .element .button-primary {
+            left: 118px;
+            background-color: #111827;
+            color: #f9fafb;
+        }
+
+        .element .button-primary-2 {
+            left: 386px;
+            background-color: #e0f2fe;
+            color: #1d6a8b;
+        }
+
+        /* 세 번째 버튼 스타일 */
+        .element .button-manual {
+            left: 654px;
+            background-color: #ffffff;
+            color: #000000;
+        }
+
+        .element .bullet,
+        .element .bullet-2,
+        .element .bullet-3 {
+            width: 4px;
+            height: 4px;
+            border-radius: 999px;
+            background-color: #ffffff;
+        }
+
+        .element .bullet-2 {
+            background-color: #22d3ee;
+        }
+        
+        /* 세 번째 버튼 불릿 포인트 색상 */
+        .element .bullet-3 {
+            background-color: #ff9900; 
+        }
+
+        .element .request-a-demo,
+        .element .request-a-demo-2 {
+            margin: 0;
+            font-size: 14px;
+            white-space: nowrap;
+        }
+
+        /* ===== 상단 고정 UI : 즐겨찾기 / 로그아웃 ===== */
+        .top-left-ui {
+            position: fixed;
+            top: 12px;
+            left: 12px;
+            z-index: 1001;
+        }
+
+        .top-right-ui {
+            position: fixed;
+            top: 12px;
+            right: 12px;
+            z-index: 1001;
+        }
+
+        .top-btn {
+            padding: 8px 14px;
+            border-radius: 999px;
+            border: none;
+            background-color: #4f46e5;
+            color: white;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.15s ease;
+        }
+
+        .top-btn:hover {
+            background-color: #4338ca;
+        }
+
+        /* ===== 즐겨찾기 패널 ===== */
+        .favorite-panel {
+            position: fixed;
+            top: 80px;     /* 50px → 80px : 즐겨찾기 블록을 조금 내림 */
+            left: 12px;
+            width: 260px;
+            max-height: 60vh;
+            background: #ffffff;
+            border-radius: 12px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+            padding: 12px;
+            z-index: 1000;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .favorite-panel.hidden {
+            display: none;
+        }
+
+        .fav-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+
+        .fav-title {
+            font-size: 14px;
+            font-weight: 700;
+        }
+
+        .fav-close {
+            border: none;
+            background: transparent;
+            cursor: pointer;
+            font-size: 16px;
+        }
+
+        .fav-list {
+            overflow-y: auto;
+            padding-right: 4px;
+        }
+
+        .fav-item {
+            font-size: 13px;
+            background: #f3f4f6;
+            border-radius: 8px;
+            padding: 8px;
+            margin-bottom: 6px;
+            white-space: pre-wrap;
+        }
+
+        /* ===== 공통 모달 ===== */
+        .overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.4);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 10;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .chat-window {
+            width: 420px;
+            max-width: 90vw;
+            height: 80vh;
+            background: #fff;
+            border-radius: 16px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .chat-header {
+            padding: 10px 16px;
+            border-bottom: 1px solid #e5e7eb;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-weight: 600;
+        }
+
+        .chat-header-left {
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+        }
+
+        .chat-subtitle {
+            font-size: 11px;
+            font-weight: 400;
+            color: #6b7280;
+        }
+
+        .chat-close-btn {
+            border: none;
+            background: transparent;
+            font-size: 18px;
+            cursor: pointer;
+        }
+
+        .chat-messages {
+            flex: 1;
+            padding: 12px 16px;
+            overflow-y: auto;
+            font-size: 14px;
+            background: #f9fafb;
+        }
+
+        .chat-input-area {
+            padding: 10px;
+            display: flex;
+            gap: 8px;
+            border-top: 1px solid #ddd;
+        }
+
+        .chat-input-area input {
+            flex: 1;
+            padding: 8px 10px;
+            border-radius: 999px;
+            border: 1px solid #ccc;
+        }
+
+        .chat-send-btn {
+            padding: 8px 14px;
+            border-radius: 999px;
+            background: #4f46e5;
+            border: none;
+            color: white;
+            cursor: pointer;
+        }
+
+        .msg-row {
+            display: flex;
+            margin-bottom: 8px;
+            align-items: flex-start;
+        }
+
+        .msg-user {
+            justify-content: flex-end;
+        }
+
+        .msg-model {
+            justify-content: flex-start;
+        }
+
+        /* 말풍선 공통 */
+        .bubble {
+            max-width: 80%;
+            padding: 10px 14px;
+            border-radius: 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            position: relative;
+        }
+
+        .bubble-content {
+            white-space: pre-wrap;
+            line-height: 1.5;
+        }
+
+        .bubble-user {
+            background: #4f46e5;
+            color: white;
+            border-bottom-right-radius: 2px;
+        }
+
+        .bubble-model-gemini {
+            background: #e5e7eb;
+            color: #111;
+            border-bottom-left-radius: 2px;
+        }
+
+        .bubble-model-gpt {
+            background: #fee2e2;
+            color: #111;
+            border-bottom-left-radius: 2px;
+        }
+
+        /* 말풍선 하단 액션 버튼 영역 */
+        .message-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 8px;
+            margin-top: 2px;
+            padding-top: 4px;
+            border-top: 1px solid rgba(0,0,0,0.05);
+        }
+
+        .action-btn {
+            background: transparent;
+            border: none;
+            cursor: pointer;
+            padding: 4px;
+            border-radius: 4px;
+            color: inherit;
+            opacity: 0.6;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+        }
+
+        .action-btn:hover {
+            opacity: 1;
+            background-color: rgba(255,255,255,0.2);
+        }
+
+        .action-btn svg {
+            width: 16px;
+            height: 16px;
+        }
+
+        .bubble-user .message-actions {
+            border-top-color: rgba(255,255,255,0.2);
+        }
+
+        /* 모델 선택 행 */
+        .model-select-row {
+            padding: 10px 16px;
+            border-bottom: 1px solid #ddd;
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            font-size: 13px;
+        }
+
+        /* ===== 즐겨찾기 별을 말풍선 '옆에' 놓기 위한 스타일 ===== */
+        .msg-model .fav-wrapper {
+            display: flex;
+            align-items: center;
+            margin-left: 6px;
+        }
+
+        .favorite-btn {
+            background: transparent;
+            border: none;
+            cursor: pointer;
+            padding: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .favorite-btn svg {
+            width: 20px;
+            height: 20px;
+        }
+
+        /* ===== 토스트 알림 ===== */
+        .toast {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            background-color: rgba(0, 0, 0, 0.8);
+            color: white;
+            padding: 12px 24px;
+            border-radius: 25px;
+            font-size: 14px;
+            z-index: 2000;
+            opacity: 0;
+            transition: opacity 0.3s, bottom 0.3s;
+            pointer-events: none;
+        }
+
+        .toast.show {
+            opacity: 1;
+            bottom: 50px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="top-left-ui">
+        <button class="top-btn" onclick="openFavoritePanel()">⭐ 즐겨찾기 목록</button>
+    </div>
+
+    <div class="top-right-ui">
+        <button class="top-btn" onclick="logout()">로그아웃</button>
+    </div>
+
+    <div id="favoritePanel" class="favorite-panel hidden">
+        <div class="fav-header">
+            <span class="fav-title">⭐ 즐겨찾기</span>
+            <button class="fav-close" onclick="closeFavoritePanel()">✕</button>
+        </div>
+        <div id="favoriteList" class="fav-list"></div>
+    </div>
+
+    <div class="element">
+        <div class="text-wrapper-3">Team SYNC : 12</div>
+
+        <div class="navbar">
+            <div class="text-wrapper-4" onclick="window.open('guide.html','_blank')">Guide</div>
+        </div>
+
+        <div class="text-wrapper">AI 프롬프트 작성 도우미</div>
+
+        <p class="div">
+            Dr. Prompt 서비스는 청년의 AI 활용 역량 강화를 위한 프롬프트 엔지니어링 코칭 서비스입니다.
+            본 서비스는 단순히 프롬프트를 대신 작성해 주는 것을 넘어, “맥락”, “역할”, “구체성”을 진단하여
+            피드백을 제공합니다. 이를 통해 청년들의 AI 리터러시 격차를 줄여 나아가
+            AI 네이티브 인재로 성장하는 목표를 가집니다.
+        </p>
+
+        <div class="text-wrapper-2">Dr. Prompt</div>
+
+        <button class="button-primary" onclick="openGptChat()">
+            <div class="bullet"></div>
+            <p class="request-a-demo">ChatGPT 프롬프트 작성 바로가기</p>
+        </button>
+
+        <button class="button-primary-2" onclick="openGeminiChat()">
+            <div class="bullet-2"></div>
+            <div class="request-a-demo-2">Gemini 프롬프트 작성 바로가기</div>
+        </button>
+
+        <!-- Prompt 설명서 버튼: guide.html 로 이동 -->
+        <button class="button-manual" onclick="window.location.href='guide.html'">
+            <div class="bullet-3"></div>
+            <p class="request-a-demo">Prompt 설명서</p>
+        </button>
+    </div>
+
+    <!-- ===== Gemini 모달 ===== -->
+    <div id="gemOverlay" class="overlay hidden">
+        <div class="chat-window">
+            <div class="chat-header">
+                <div class="chat-header-left">
+                    <span>Gemini 대화</span>
+                    <span class="chat-subtitle">대학생 멘토링 AI</span>
+                </div>
+                <button class="chat-close-btn" onclick="closeGeminiChat()">✕</button>
+            </div>
+
+            <div class="model-select-row">
+                <span>모델 선택:</span>
+                <select id="geminiModelSelect" onchange="onGeminiModelChange(this.value)">
+                    <option value="flash">Gemini Flash</option>
+                    <option value="thinking">Gemini Thinking</option>
+                </select>
+            </div>
+
+            <div id="gemMessages" class="chat-messages"></div>
+
+            <div class="chat-input-area">
+                <input id="gemInput" type="text"
+                    onkeydown="if(event.key === 'Enter') sendGeminiMessage();"
+                    placeholder="메시지를 입력하세요">
+                <button class="chat-send-btn" onclick="sendGeminiMessage()">전송</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== GPT 모달 ===== -->
+    <div id="gptOverlay" class="overlay hidden">
+        <div class="chat-window">
+            <div class="chat-header">
+                <div class="chat-header-left">
+                    <span>GPT 대화</span>
+                    <span class="chat-subtitle">모델을 선택해 대화하세요</span>
+                </div>
+                <button class="chat-close-btn" onclick="closeGptChat()">✕</button>
+            </div>
+
+            <div class="model-select-row">
+                <span>모델 선택:</span>
+                <select id="gptModelSelect" onchange="onGptModelChange(this.value)">
+                    <option value="instant">GPT-5 Instant</option>
+                    <option value="thinking">GPT-5 Thinking</option>
+                </select>
+            </div>
+
+            <div id="gptMessages" class="chat-messages"></div>
+
+            <div class="chat-input-area">
+                <input id="gptInput" type="text"
+                    onkeydown="if(event.key === 'Enter') sendGptMessage();"
+                    placeholder="메시지를 입력하세요">
+                <button class="chat-send-btn" onclick="sendGptMessage()">전송</button>
+            </div>
+        </div>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.13.0/firebase-app.js";
+        import { getAuth, signOut } from "https://www.gstatic.com/firebasejs/10.13.0/firebase-auth.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyCoTBN7K4orUZtTTp_P4cGP8wmSPgyR7GM",
+            authDomain: "team-sync-a82e3.firebaseapp.com",
+            projectId: "team-sync-a82e3",
+            storageBucket: "team-sync-a82e3.firebasestorage.app",
+            messagingSenderId: "239977699662",
+            appId: "1:239977699662:web:ea9d1a7f90381143e2e61f",
+            measurementId: "G-X3G15GWG5V"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+
+        /* ===== 토스트 ===== */
+        function showToast(message) {
+            const toast = document.createElement("div");
+            toast.className = "toast";
+            toast.textContent = message;
+            document.body.appendChild(toast);
+
+            requestAnimationFrame(() => {
+                toast.classList.add("show");
+            });
+
+            setTimeout(() => {
+                toast.classList.remove("show");
+                setTimeout(() => {
+                    if (document.body.contains(toast)) {
+                        document.body.removeChild(toast);
+                    }
+                }, 300);
+            }, 2000);
+        }
+
+        /* ===== 로그아웃 ===== */
+        async function logout() {
+            try {
+                await signOut(auth);
+            } catch (e) {
+                console.error("signOut error:", e);
+            }
+            localStorage.removeItem("currentUser");
+            showToast("로그아웃 되었습니다.");
+            setTimeout(() => {
+                window.location.href = "login.html";
+            }, 800);
+        }
+
+        /* ===== 즐겨찾기 패널 ===== */
+        function openFavoritePanel() {
+            const panel = document.getElementById("favoritePanel");
+            panel.classList.remove("hidden");
+            renderFavoriteList();
+        }
+
+        function closeFavoritePanel() {
+            const panel = document.getElementById("favoritePanel");
+            panel.classList.add("hidden");
+        }
+
+        function renderFavoriteList() {
+            const listEl = document.getElementById("favoriteList");
+            const favs = JSON.parse(localStorage.getItem("favorites")) || [];
+
+            if (favs.length > 0 && typeof favs[0] === "string") {
+                localStorage.removeItem("favorites");
+                listEl.innerHTML =
+                    "<div style='font-size:13px; color:#6b7280;'>데이터 형식이 변경되어 초기화되었습니다.</div>";
+                return;
+            }
+
+            listEl.innerHTML = "";
+
+            if (favs.length === 0) {
+                listEl.innerHTML =
+                    "<div style='font-size:13px; color:#6b7280;'>즐겨찾기한 답변이 없습니다.</div>";
+                return;
+            }
+
+            favs.forEach(item => {
+                const itemDiv = document.createElement("div");
+                itemDiv.className = "fav-item";
+                itemDiv.textContent = item.text || "(텍스트 없음)";
+                listEl.appendChild(itemDiv);
+            });
+        }
+
+        /* ===== 클립보드 복사 ===== */
+        function copyTextToClipboard(text) {
+            if (!navigator.clipboard) {
+                const textarea = document.createElement("textarea");
+                textarea.value = text;
+                document.body.appendChild(textarea);
+                textarea.select();
+                document.execCommand("copy");
+                document.body.removeChild(textarea);
+                showToast("텍스트가 복사되었습니다! 📋");
+                return;
+            }
+            navigator.clipboard.writeText(text).then(() => {
+                showToast("텍스트가 복사되었습니다! 📋");
+            }).catch(err => {
+                console.error("복사 실패:", err);
+                showToast("복사에 실패했습니다. 😢");
+            });
+        }
+
+        /* ===== 로그인 / 즐겨찾기 유틸 ===== */
+        function isLoggedIn() {
+            return !!localStorage.getItem("currentUser");
+        }
+
+        function toggleFavorite(messageId, text) {
+            if (!isLoggedIn()) {
+                showToast("로그인 후 사용할 수 있는 기능입니다!");
+                return null;
+            }
+
+            let fav = JSON.parse(localStorage.getItem("favorites")) || [];
+
+            if (fav.length > 0 && typeof fav[0] === "string") {
+                fav = [];
+            }
+
+            const existingIndex = fav.findIndex(item => item.id === messageId);
+
+            if (existingIndex !== -1) {
+                fav.splice(existingIndex, 1);
+                localStorage.setItem("favorites", JSON.stringify(fav));
+                showToast("즐겨찾기에서 제거되었습니다.");
+                return false;
+            } else {
+                fav.push({ id: messageId, text: text });
+                localStorage.setItem("favorites", JSON.stringify(fav));
+                showToast("즐겨찾기에 추가되었습니다.");
+                return true;
+            }
+        }
+
+        function isFavorite(messageId) {
+            let fav = JSON.parse(localStorage.getItem("favorites")) || [];
+            if (fav.length > 0 && typeof fav[0] === "string") return false;
+            return fav.some(item => item.id === messageId);
+        }
+
+        /* ===== 공통 유저 말풍선 ===== */
+        function addUserMessage(container, text) {
+            const row = document.createElement("div");
+            row.className = "msg-row msg-user";
+
+            const bubble = document.createElement("div");
+            bubble.className = "bubble bubble-user";
+            bubble.textContent = text;
+
+            row.appendChild(bubble);
+            container.appendChild(row);
+            container.scrollTop = container.scrollHeight;
+        }
+
+        /* ===== Gemini ===== */
+        const gemOverlay = document.getElementById("gemOverlay");
+        const gemInput = document.getElementById("gemInput");
+        const gemMessages = document.getElementById("gemMessages");
+        const geminiModelSelect = document.getElementById("geminiModelSelect");
+        let currentGeminiType = "flash";
+
+        function openGeminiChat() {
+            gemOverlay.classList.remove("hidden");
+            gemMessages.innerHTML = "";
+            currentGeminiType = geminiModelSelect.value || "flash";
+            addGeminiMessage(`안녕하세요! Gemini 멘토입니다.\n현재 선택된 모델: ${currentGeminiType}`);
+            gemInput.focus();
+        }
+
+        function closeGeminiChat() {
+            gemOverlay.classList.add("hidden");
+        }
+
+        function onGeminiModelChange(value) {
+            currentGeminiType = value;
+            addGeminiMessage(`모델이 '${value}' 로 변경되었습니다.`);
+        }
+
+        function addGeminiMessage(text, originalPrompt = null) {
+            const row = document.createElement("div");
+            row.className = "msg-row msg-model";
+
+            const messageId =
+                "gem_" + Date.now() + "_" + Math.random().toString(36).slice(2);
+
+            const bubble = document.createElement("div");
+            bubble.className = "bubble bubble-model-gemini";
+
+            const contentDiv = document.createElement("div");
+            contentDiv.className = "bubble-content";
+            contentDiv.textContent = text;
+            bubble.appendChild(contentDiv);
+
+            const actionsDiv = document.createElement("div");
+            actionsDiv.className = "message-actions";
+
+            const copyBtn = document.createElement("button");
+            copyBtn.className = "action-btn";
+            copyBtn.innerHTML = `
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" 
+                     viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round"
+                          d="M15.666 3.888A2.25 2.25 0 0013.5 2.25h-3
+                             c-1.03 0-1.9.693-2.166 1.638m7.332 0
+                             c.055.194.084.4.084.612v0a.75.75 0 01-.75.75H9
+                             a.75.75 0 01-.75-.75v0c0-.212.03-.418.084-.612
+                             m7.332 0c.646.049 1.288.11 1.927.184
+                             1.1.128 1.907 1.077 1.907 2.185V19.5
+                             a2.25 2.25 0 01-2.25 2.25H6.75
+                             A2.25 2.25 0 014.5 19.5V6.257
+                             c0-1.108.806-2.057 1.907-2.185
+                             a48.208 48.208 0 011.927-.184" />
+                </svg>`;
+            copyBtn.onclick = () => copyTextToClipboard(text);
+            actionsDiv.appendChild(copyBtn);
+
+            if (originalPrompt) {
+                const retryBtn = document.createElement("button");
+                retryBtn.className = "action-btn";
+                retryBtn.title = "다시 생성하기";
+                retryBtn.innerHTML = `
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none"
+                         viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round"
+                              d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992
+                                 m0 0h4.992m-4.993 0 3.181 3.183
+                                 a8.25 8.25 0 0 0 13.803-3.7M4.031 9.865
+                                 a8.25 8.25 0 0 1 13.803-3.7l3.181 3.182
+                                 m0-4.991v4.99" />
+                    </svg>`;
+                retryBtn.onclick = () => {
+                    if (confirm("같은 질문으로 다시 생성하시겠습니까?")) {
+                        sendGeminiMessage(originalPrompt);
+                    }
+                };
+                actionsDiv.appendChild(retryBtn);
+            }
+
+            bubble.appendChild(actionsDiv);
+
+            const favWrapper = document.createElement("div");
+            favWrapper.className = "fav-wrapper";
+
+            const favBtn = document.createElement("button");
+            favBtn.className = "favorite-btn";
+
+            function renderStar() {
+                if (isFavorite(messageId)) {
+                    favBtn.innerHTML = `
+                        <svg viewBox="0 0 24 24" fill="gold" stroke="gold" stroke-width="1.5">
+                            <path d="M12 2l3.09 6.26L22 9.27l-5 4.9L18.18 22 
+                                     12 18.3 5.82 22 7 14.17l-5-4.9 6.91-1.01z"/>
+                        </svg>`;
+                } else {
+                    favBtn.innerHTML = `
+                        <svg viewBox="0 0 24 24" fill="none" stroke="black" stroke-width="1.8">
+                            <path d="M12 2l3.09 6.26L22 9.27l-5 4.9L18.18 22 
+                                     12 18.3 5.82 22 7 14.17l-5-4.9 6.91-1.01z"/>
+                        </svg>`;
+                }
+            }
+
+            renderStar();
+
+            favBtn.onclick = () => {
+                const result = toggleFavorite(messageId, text);
+                if (result !== null) {
+                    renderStar();
+                    const panel = document.getElementById("favoritePanel");
+                    if (!panel.classList.contains("hidden")) {
+                        renderFavoriteList();
+                    }
+                }
+            };
+
+            favWrapper.appendChild(favBtn);
+
+            row.appendChild(bubble);
+            row.appendChild(favWrapper);
+
+            gemMessages.appendChild(row);
+            gemMessages.scrollTop = gemMessages.scrollHeight;
+        }
+
+        const SERVER_URL = "https://lickerishly-unmedaled-zona.ngrok-free.dev";
+
+/* Gemini 메시지 전송 함수 (최종_진짜_완성.ver) */
+        async function sendGeminiMessage(textOverride) {
+            // 1. 입력값 가져오기 (재생성 버튼이면 textOverride, 아니면 입력창)
+            const text = textOverride ?? gemInput.value.trim();
+            if (!text) return;
+
+            // 2. 내 말풍선 화면에 추가
+            addUserMessage(gemMessages, text);
+            
+            // 3. 직접 입력한 경우에만 입력창 비우기 (재생성 버튼일 땐 유지)
+            if (!textOverride) {
+                gemInput.value = "";
+                gemInput.focus();
+            }
+
+        
+            // 4. 진짜 서버(FastAPI)로 요청 보내기
+            try {
+                const res = await fetch(SERVER_URL+"/gemini_mentor", {
+                    method: "POST",
+                    headers: {"Content-Type":"application/json"},
+                    // 현재 선택된 모델(flash/thinking) 정보도 같이 보냄
+                    body: JSON.stringify({ 
+                        text: text, 
+                        bot_type: currentGeminiType 
+                    })
+                });
+                
+                const data = await res.json();
+                
+                // 5. AI 응답 출력 
+                // (중요: 두 번째 인자로 'text'를 넘겨야 재시도 버튼이 작동함!)
+                addGeminiMessage(data.reply || "(응답 없음)", text);
+                
+            } catch(e) {
+                console.error(e);
+                addGeminiMessage("서버 오류가 발생했습니다.", null);
+            }
+        }
+
+        /* ===== GPT ===== */
+        const gptOverlay = document.getElementById("gptOverlay");
+        const gptInput = document.getElementById("gptInput");
+        const gptMessages = document.getElementById("gptMessages");
+        const gptModelSelect = document.getElementById("gptModelSelect");
+        let currentBotType = "instant";
+
+        function openGptChat() {
+            gptOverlay.classList.remove("hidden");
+            gptMessages.innerHTML = "";
+            currentBotType = gptModelSelect.value || "instant";
+            addGptMessage(`안녕하세요! GPT 멘토입니다.\n현재 선택된 모델: ${currentBotType}`);
+            gptInput.focus();
+        }
+
+        function closeGptChat() {
+            gptOverlay.classList.add("hidden");
+        }
+
+        function onGptModelChange(value) {
+            currentBotType = value;
+            addGptMessage(`모델이 '${value}' 로 변경되었습니다.`);
+        }
+
+        function addGptMessage(text, originalPrompt = null) {
+            const row = document.createElement("div");
+            row.className = "msg-row msg-model";
+
+            const messageId =
+                "gpt_" + Date.now() + "_" + Math.random().toString(36).slice(2);
+
+            const bubble = document.createElement("div");
+            bubble.className = "bubble bubble-model-gpt";
+
+            const contentDiv = document.createElement("div");
+            contentDiv.className = "bubble-content";
+            contentDiv.textContent = text;
+            bubble.appendChild(contentDiv);
+
+            const actionsDiv = document.createElement("div");
+            actionsDiv.className = "message-actions";
+
+            const copyBtn = document.createElement("button");
+            copyBtn.className = "action-btn";
+            copyBtn.innerHTML = `
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" 
+                     viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round"
+                          d="M15.666 3.888A2.25 2.25 0 0013.5 2.25h-3
+                             c-1.03 0-1.9.693-2.166 1.638m7.332 0
+                             c.055.194.084.4.084.612v0a.75.75 0 01-.75.75H9
+                             a.75.75 0 01-.75-.75v0c0-.212.03-.418.084-.612
+                             m7.332 0c.646.049 1.288.11 1.927.184
+                             1.1.128 1.907 1.077 1.907 2.185V19.5
+                             a2.25 2.25 0 01-2.25 2.25H6.75
+                             A2.25 2.25 0 014.5 19.5V6.257
+                             c0-1.108.806-2.057 1.907-2.185
+                             a48.208 48.208 0 011.927-.184" />
+                </svg>`;
+            copyBtn.onclick = () => copyTextToClipboard(text);
+            actionsDiv.appendChild(copyBtn);
+
+            if (originalPrompt) {
+                const retryBtn = document.createElement("button");
+                retryBtn.className = "action-btn";
+                retryBtn.innerHTML = `
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none"
+                         viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round"
+                              d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992
+                                 m0 0h4.992m-4.993 0 3.181 3.183
+                                 a8.25 8.25 0 0 0 13.803-3.7M4.031 9.865
+                                 a8.25 8.25 0 0 1 13.803-3.7l3.181 3.182
+                                 m0-4.991v4.99" />
+                    </svg>`;
+                retryBtn.onclick = () => {
+                    if (confirm("같은 질문으로 다시 생성하시겠습니까?")) {
+                        sendGptMessage(originalPrompt);
+                    }
+                };
+                actionsDiv.appendChild(retryBtn);
+            }
+
+            bubble.appendChild(actionsDiv);
+
+            const favWrapper = document.createElement("div");
+            favWrapper.className = "fav-wrapper";
+
+            const favBtn = document.createElement("button");
+            favBtn.className = "favorite-btn";
+
+            function renderStar() {
+                if (isFavorite(messageId)) {
+                    favBtn.innerHTML = `
+                        <svg viewBox="0 0 24 24" fill="gold" stroke="gold" stroke-width="1.5">
+                            <path d="M12 2l3.09 6.26L22 9.27l-5 4.9L18.18 22 
+                                     12 18.3 5.82 22 7 14.17l-5-4.9 6.91-1.01z"/>
+                        </svg>`;
+                } else {
+                    favBtn.innerHTML = `
+                        <svg viewBox="0 0 24 24" fill="none" stroke="black" stroke-width="1.8">
+                            <path d="M12 2l3.09 6.26L22 9.27l-5 4.9L18.18 22 
+                                     12 18.3 5.82 22 7 14.17l-5-4.9 6.91-1.01z"/>
+                        </svg>`;
+                }
+            }
+
+            renderStar();
+
+            favBtn.onclick = () => {
+                const result = toggleFavorite(messageId, text);
+                if (result !== null) {
+                    renderStar();
+                    const panel = document.getElementById("favoritePanel");
+                    if (!panel.classList.contains("hidden")) {
+                        renderFavoriteList();
+                    }
+                }
+            };
+
+            favWrapper.appendChild(favBtn);
+
+            row.appendChild(bubble);
+            row.appendChild(favWrapper);
+
+            gptMessages.appendChild(row);
+            gptMessages.scrollTop = gptMessages.scrollHeight;
+        }
+
+/* GPT 메시지 전송 함수 (수정됨) */
+        async function sendGptMessage(textOverride) {
+            // 1. 입력값 가져오기 (재생성 버튼이면 textOverride, 아니면 입력창)
+            const text = textOverride ?? gptInput.value.trim();
+            if (!text) return;
+
+            // 2. 내 말풍선 화면에 추가
+            addUserMessage(gptMessages, text);
+            
+            // 3. 직접 입력한 경우에만 입력창 비우기
+            if (!textOverride) {
+                gptInput.value = "";
+                gptInput.focus();
+            }
+
+            // 4. 진짜 서버(FastAPI)로 요청 보내기
+            try {
+                const res = await fetch(SERVER_URL+"/gpt_mentor", {
+                    method: "POST",
+                    headers: {"Content-Type":"application/json"},
+                    // 현재 선택된 GPT 모델(instant/thinking) 정보도 같이 보냄
+                    body: JSON.stringify({
+                        text: text,
+                        bot_type: currentBotType 
+                    })
+                });
+                
+                const data = await res.json();
+                
+                // 5. AI 응답 출력 
+                // (중요: 두 번째 인자로 'text'를 넘겨야 재시도 버튼이 작동함!)
+                addGptMessage(data.reply || "(응답 없음)", text);
+                
+            } catch(e) {
+                console.error(e);
+                addGptMessage("서버 오류가 발생했습니다.", null);
+            }
+        }
+
+        /* ===== 전역에 연결 (onclick에서 사용) ===== */
+        window.logout = logout;
+        window.openFavoritePanel = openFavoritePanel;
+        window.closeFavoritePanel = closeFavoritePanel;
+        window.openGeminiChat = openGeminiChat;
+        window.closeGeminiChat = closeGeminiChat;
+        window.onGeminiModelChange = onGeminiModelChange;
+        window.sendGeminiMessage = sendGeminiMessage;
+        window.openGptChat = openGptChat;
+        window.closeGptChat = closeGptChat;
+        window.onGptModelChange = onGptModelChange;
+        window.sendGptMessage = sendGptMessage;
+    </script>
+</body>
+</html>
